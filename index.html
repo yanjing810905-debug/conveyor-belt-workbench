@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>输送带工作台</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+  --brand:#1d4ed8; --brand-soft:#eff6ff; --ok:#059669; --ok-soft:#ecfdf5;
+  --warn:#d97706; --warn-soft:#fffbeb; --danger:#dc2626; --danger-soft:#fef2f2;
+  --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+.header{background:#16233a;color:#fff;padding:16px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.header h1{font-size:19px;font-weight:600;letter-spacing:.5px}
+.header .sub{color:#9fb0c9;font-size:12px}
+.header .spacer{flex:1}
+.hstat{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);padding:6px 14px;border-radius:8px;font-size:13px}
+.hstat b{font-size:18px;font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;transition:.15s}
+.btn:hover{border-color:#c7d2e0;background:#f9fafb}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#1e40af}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.nav{background:var(--card);border-bottom:1px solid var(--line);padding:0 28px;display:flex;gap:4px;overflow-x:auto}
+.nav button{border:0;background:none;padding:13px 18px;cursor:pointer;color:var(--muted);font-size:14px;font-family:inherit;white-space:nowrap;border-bottom:2px solid transparent}
+.nav button.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:24px 28px 60px}
+.tab{display:none}
+.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h2{font-size:15px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card .hint{color:var(--muted);font-size:12px;margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px}
+.grid.cols-2{grid-template-columns:1fr 1fr}
+.grid.cols-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:820px){.grid.cols-2,.grid.cols-4{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px}
+.stat .label{color:var(--muted);font-size:12px}
+.stat .value{font-size:28px;font-weight:600;margin-top:4px}
+.stat .value small{font-size:14px;color:var(--muted);font-weight:400}
+.progress{height:8px;background:#edf0f4;border-radius:6px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:var(--brand);border-radius:6px;transition:width .3s}
+.alert{background:var(--warn-soft);border:1px solid #fcd34d;border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.alert.ok{background:var(--ok-soft);border-color:#a7f3d0}
+.alert .t{color:var(--warn);font-weight:600;margin-bottom:6px}
+.alert.ok .t{color:var(--ok)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;border:1px solid #fcd34d;color:#92400e;padding:8px 12px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:8px}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.pform{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:820px){.pform{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--muted)}
+.field label .req{color:var(--danger)}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+textarea{resize:vertical;min-height:60px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px}
+tr:hover td{background:#fafbfc}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge.new{background:var(--danger-soft);color:var(--danger)}
+.badge.s0{background:#f3f4f6;color:#4b5563}
+.badge.s1{background:var(--brand-soft);color:var(--brand)}
+.badge.s2{background:var(--ok-soft);color:var(--ok)}
+.badge.s3{background:#f3f4f6;color:#9ca3af}
+a.link{color:var(--brand);text-decoration:none;word-break:break-all}
+a.link:hover{text-decoration:underline}
+.pcard{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;cursor:pointer;transition:.15s;position:relative}
+.pcard:hover{border-color:#c7d2e0;box-shadow:var(--shadow)}
+.pcard.done{background:var(--ok-soft);border-color:#a7f3d0}
+.pcard .name{font-weight:600;display:flex;align-items:center;gap:8px}
+.pcard .mark{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:transparent;flex-shrink:0}
+.pcard.done .mark{background:var(--ok);border-color:var(--ok);color:#fff}
+.pcard .meta{color:var(--muted);font-size:12px;margin-top:6px}
+.pcard .act{position:absolute;right:12px;top:12px;font-size:11px;color:var(--brand)}
+.pcard.done .act{color:var(--ok)}
+.trend{display:flex;align-items:flex-end;gap:8px;height:80px;padding-top:8px}
+.trend .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.trend .bar i{width:100%;max-width:36px;background:var(--brand);border-radius:4px 4px 0 0;min-height:2px}
+.trend .bar span{font-size:10px;color:var(--muted)}
+.trend .bar b{font-size:10px;color:var(--ink)}
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{background:#fff;border-radius:12px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.modal h3{font-size:16px;margin-bottom:10px}
+.modal p{color:var(--muted);margin-bottom:20px}
+.modal .row{justify-content:flex-end}
+.inline-edit{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline-edit input{max-width:200px}
+.report{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:#fff}
+.report .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.report .date{font-weight:600}
+.report .metrics{color:var(--muted);font-size:12px;margin-top:6px}
+.report .detail{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:none}
+.report .detail.show{display:block}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;font-size:13px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#16233a;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tag{font-size:11px;color:var(--muted)}
+.filterbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filterbar input,.filterbar select{width:auto;min-width:130px}
+.section-title{font-size:13px;font-weight:600;color:var(--muted);margin:18px 0 10px;text-transform:uppercase;letter-spacing:.5px}
+.hr{height:1px;background:var(--line);margin:18px 0}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>输送带工作台 <span class="sub">/ 每日招投标跟踪</span></h1>
+    <div class="sub" id="headerDate"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="hstat">今日覆盖 <b id="headerCov">0%</b></div>
+  <button class="btn primary" data-act="genReport">生成日报</button>
+</div>
+
+<nav class="nav">
+  <button class="active" data-tab="dashboard">今日台面</button>
+  <button data-tab="leads">线索管理</button>
+  <button data-tab="reports">日报存档</button>
+  <button data-tab="settings">设置</button>
+</nav>
+
+<main>
+  <section class="tab active" id="tab-dashboard">
+    <div class="grid cols-4" id="statCards"></div>
+    <div class="card" id="missCard"></div>
+    <div class="card">
+      <h2>每日必访平台清单</h2>
+      <div class="hint">点击卡片打卡 / 再次点击撤销。每天 00:00 自动重置打卡状态（线索与日报保留）。</div>
+      <div class="grid cols-4" id="platformCards"></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>最近线索</h2>
+        <div class="hint">48 小时内发布的线索标记为"新"并置顶。</div>
+        <div id="recentLeads"></div>
+      </div>
+      <div class="card">
+        <h2>近 7 日覆盖率</h2>
+        <div class="hint">按自然日统计：已打卡平台数 ÷ 平台总数。</div>
+        <div class="trend" id="trend"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-leads">
+    <div class="card">
+      <h2 id="formTitle">录入线索</h2>
+      <div class="hint">带 <span style="color:var(--danger)">*</span> 为必填项。来源 URL 必须是真实招投标页面链接，禁止虚构。</div>
+      <div class="pform">
+        <div class="field"><label>项目标题 <span class="req">*</span></label><input id="f-title" placeholder="如：输送带采购招标"></div>
+        <div class="field"><label>来源平台 <span class="req">*</span></label><select id="f-platform"></select></div>
+        <div class="field"><label>发布日期 <span class="req">*</span></label><input id="f-date" type="date"></div>
+        <div class="field" style="grid-column:span 2"><label>来源 URL <span class="req">*</span></label><input id="f-url" placeholder="https://..."></div>
+        <div class="field"><label>跟进状态</label><select id="f-status"><option value="0">待跟进</option><option value="1">跟进中</option><option value="2">已报价</option><option value="3">已关闭</option></select></div>
+        <div class="field" style="grid-column:span 3"><label>备注</label><textarea id="f-note" placeholder="规格、数量、联系人等（可选）"></textarea></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" data-act="saveLead" id="saveLeadBtn">保存线索</button>
+        <button class="btn ghost" data-act="resetForm" id="cancelEditBtn" style="display:none">取消编辑</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>线索列表 <span class="tag" id="leadCount"></span></h2>
+      <div class="filterbar">
+        <select id="flt-platform"><option value="">全部平台</option></select>
+        <select id="flt-status"><option value="">全部状态</option><option value="0">待跟进</option><option value="1">跟进中</option><option value="2">已报价</option><option value="3">已关闭</option></select>
+        <input id="flt-kw" placeholder="搜索标题/备注">
+        <select id="flt-sort"><option value="recent">时效优先（48h置顶）</option><option value="datedesc">发布日期：最新</option><option value="dateasc">发布日期：最早</option></select>
+      </div>
+      <div id="leadTable"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-reports">
+    <div class="card">
+      <h2>日报存档</h2>
+      <div class="hint">日报是当日数据快照，生成后只读不可编辑。重复生成同一天会提示覆盖。</div>
+      <div class="filterbar">
+        <input id="rpt-kw" placeholder="按日期检索（YYYY-MM-DD）">
+        <button class="btn" data-act="genReport">生成今日日报</button>
+      </div>
+      <div id="reportList"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-settings">
+    <div class="card">
+      <h2>每日必访平台清单</h2>
+      <div class="hint">可增删改名。删除平台不影响已录入线索。</div>
+      <div id="platformSettings"></div>
+      <div class="row" style="margin-top:12px">
+        <input id="newPlatform" placeholder="新平台名称" style="max-width:240px">
+        <button class="btn primary" data-act="addPlatform">添加平台</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>数据备份与恢复</h2>
+      <div class="hint">数据存储在浏览器本地（localStorage）。清理浏览器数据会丢失，请定期导出备份。</div>
+      <div class="row">
+        <button class="btn" data-act="exportJSON">导出 JSON 备份</button>
+        <button class="btn" data-act="exportCSV">导出线索 CSV</button>
+        <button class="btn" data-act="importJSON">导入 JSON 恢复</button>
+        <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+      </div>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="btn" data-act="resetToday">手动重置今日打卡</button>
+        <button class="btn danger" data-act="clearAll">清空所有数据</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var KEY = "conveyor_workbench_v1";
+var DEFAULT_PLATFORMS = [
+  {id:"p1", name:"B2B-center"},
+  {id:"p2", name:"Zakupki.ru"},
+  {id:"p3", name:"erg.kz"},
+  {id:"p4", name:"Heidelberg"}
+];
+var STATUS = ["待跟进","跟进中","已报价","已关闭"];
+
+function defaultData(){
+  return {version:1, platforms:DEFAULT_PLATFORMS.map(function(p){return {id:p.id,name:p.name};}), checkins:{}, leads:[], reports:[]};
+}
+function loadData(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return defaultData();
+    var d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.platforms)) return defaultData();
+    d.checkins = d.checkins || {}; d.leads = d.leads || []; d.reports = d.reports || [];
+    return d;
+  }catch(e){ return defaultData(); }
+}
+function saveData(){
+  try{ localStorage.setItem(KEY, JSON.stringify(D)); }
+  catch(e){ toast("存储写入失败，请导出备份并清理浏览器存储"); }
+}
+var D = loadData();
+var editingId = null;
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function daysAgoKey(n){ var d=new Date(); d.setDate(d.getDate()-n); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[c];}); }
+function isRecent48h(ds){
+  if(!ds) return false;
+  var t = new Date(ds+"T00:00:00").getTime();
+  if(isNaN(t)) return false;
+  var diff = Date.now()-t;
+  return diff>=0 && diff<=48*3600*1000;
+}
+function covOf(dateKey){
+  var ck = D.checkins[dateKey]||{};
+  var total = D.platforms.length;
+  var covered = D.platforms.filter(function(p){return !!ck[p.id];}).length;
+  return {covered:covered,total:total,rate:total?Math.round(covered/total*100):0};
+}
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._timer); t._timer=setTimeout(function(){t.classList.remove("show");},2200);
+}
+function confirmModal(title,msg,onOk,danger){
+  var root=document.getElementById("modalRoot");
+  root.innerHTML='<div class="modal-mask"><div class="modal"><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p><div class="row"><button class="btn" data-act="modalCancel">取消</button><button class="btn '+(danger?"danger":"primary")+'" data-act="modalOk">确定</button></div></div></div>';
+  root._onOk=onOk;
+}
+function closeModal(){ document.getElementById("modalRoot").innerHTML=""; }
+
+function renderHeader(){
+  var d=new Date();
+  document.getElementById("headerDate").textContent=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 · "+["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+  document.getElementById("headerCov").textContent=covOf(todayKey()).rate+"%";
+}
+
+function renderDashboard(){
+  var t=todayKey(), cov=covOf(t), ck=D.checkins[t]||{};
+  var recent48=D.leads.filter(function(l){return isRecent48h(l.publishDate);}).length;
+  document.getElementById("statCards").innerHTML=
+    '<div class="stat"><div class="label">今日覆盖率</div><div class="value">'+cov.rate+'<small>%</small></div><div class="progress"><i style="width:'+cov.rate+'%"></i></div></div>'+
+    '<div class="stat"><div class="label">已跟踪平台</div><div class="value">'+cov.covered+'<small> / '+cov.total+'</small></div></div>'+
+    '<div class="stat"><div class="label">线索总数</div><div class="value">'+D.leads.length+'</div></div>'+
+    '<div class="stat"><div class="label">48h 内新线索</div><div class="value">'+recent48+'</div></div>';
+
+  var missed=D.platforms.filter(function(p){return !ck[p.id];});
+  var mc=document.getElementById("missCard");
+  if(missed.length===0){
+    mc.innerHTML='<div class="alert ok"><div class="t">今日已全覆盖</div><div>所有必访平台均已跟踪，可生成日报存档。</div></div>';
+  }else{
+    mc.innerHTML='<div class="alert"><div class="t">还有 '+missed.length+' 个平台未跟踪</div><div class="chips">'+missed.map(function(p){return '<span class="chip"><span class="dot"></span>'+esc(p.name)+'</span>';}).join("")+'</div></div>';
+  }
+
+  document.getElementById("platformCards").innerHTML=D.platforms.map(function(p){
+    var done=!!ck[p.id];
+    var ts=done?new Date(ck[p.id]).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}):"";
+    return '<div class="pcard '+(done?"done":"")+'" data-act="checkin" data-id="'+p.id+'"><div class="mark">✓</div><div class="name">'+esc(p.name)+'</div><div class="meta">'+(done?"打卡于 "+ts:"未跟踪 · 点击打卡")+'</div><div class="act">'+(done?"撤销":"打卡")+'</div></div>';
+  }).join("");
+
+  var recent=D.leads.slice().sort(leadSort).slice(0,6);
+  document.getElementById("recentLeads").innerHTML=recent.length?
+    '<table><tbody>'+recent.map(function(l){return '<tr><td>'+(isRecent48h(l.publishDate)?'<span class="badge new">新</span> ':'')+esc(l.title)+'<br><span class="tag">'+esc(platName(l.platformId))+' · '+esc(l.publishDate)+'</span></td><td style="width:70px">'+statusBadge(l.status)+'</td></tr>';}).join("")+'</tbody></table>':
+    '<div class="empty">暂无线索，前往「线索管理」录入</div>';
+
+  var bars=[];
+  for(var i=6;i>=0;i--){ var k=daysAgoKey(i),c=covOf(k); bars.push('<div class="bar"><b>'+c.rate+'%</b><i style="height:'+Math.max(2,c.rate*0.6)+'px"></i><span>'+(i===0?"今":k.slice(5))+'</span></div>'); }
+  document.getElementById("trend").innerHTML=bars.join("");
+}
+
+function platName(id){ var p=D.platforms.find(function(x){return x.id===id;}); return p?p.name:"未知平台"; }
+function statusBadge(s){ return '<span class="badge s'+(s||0)+'">'+STATUS[s||0]+'</span>'; }
+
+function leadSort(a,b){
+  var ra=isRecent48h(a.publishDate)?1:0, rb=isRecent48h(b.publishDate)?1:0;
+  var mode=document.getElementById("flt-sort")?document.getElementById("flt-sort").value:"recent";
+  if(mode==="datedesc") return (b.publishDate||"").localeCompare(a.publishDate||"");
+  if(mode==="dateasc") return (a.publishDate||"").localeCompare(b.publishDate||"");
+  if(ra!==rb) return rb-ra;
+  return (b.publishDate||"").localeCompare(a.publishDate||"");
+}
+
+function fillPlatformSelects(){
+  var opts=D.platforms.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join("");
+  var f=document.getElementById("f-platform"); var cur=f.value; f.innerHTML=opts; if(cur) f.value=cur;
+  var fl=document.getElementById("flt-platform"); var c2=fl.value; fl.innerHTML='<option value="">全部平台</option>'+opts; fl.value=c2;
+}
+
+function renderLeads(){
+  var pl=document.getElementById("flt-platform").value, st=document.getElementById("flt-status").value, kw=document.getElementById("flt-kw").value.trim().toLowerCase();
+  var list=D.leads.filter(function(l){
+    if(pl && l.platformId!==pl) return false;
+    if(st && String(l.status)!==st) return false;
+    if(kw && (l.title+" "+(l.note||"")).toLowerCase().indexOf(kw)<0) return false;
+    return true;
+  }).sort(leadSort);
+  document.getElementById("leadCount").textContent="共 "+list.length+" 条";
+  if(!list.length){ document.getElementById("leadTable").innerHTML='<div class="empty">没有符合条件的线索</div>'; return; }
+  document.getElementById("leadTable").innerHTML='<table><thead><tr><th style="width:34%">项目</th><th>平台</th><th>发布日期</th><th>状态</th><th>来源</th><th>操作</th></tr></thead><tbody>'+list.map(function(l){
+    return '<tr><td>'+(isRecent48h(l.publishDate)?'<span class="badge new">新</span> ':'')+esc(l.title)+(l.note?'<br><span class="tag">'+esc(l.note)+'</span>':'')+'</td><td>'+esc(platName(l.platformId))+'</td><td>'+esc(l.publishDate)+'</td><td>'+statusBadge(l.status)+'</td><td><a class="link" href="'+esc(l.sourceUrl)+'" target="_blank" rel="noopener">打开</a></td><td><button class="btn sm ghost" data-act="editLead" data-id="'+l.id+'">编辑</button><button class="btn sm ghost" data-act="delLead" data-id="'+l.id+'">删除</button></td></tr>';
+  }).join("")+'</tbody></table>';
+}
+
+function renderReports(){
+  var kw=document.getElementById("rpt-kw").value.trim();
+  var list=D.reports.slice().sort(function(a,b){return (b.date||"").localeCompare(a.date||"");}).filter(function(r){return !kw || r.date.indexOf(kw)>=0;});
+  if(!list.length){ document.getElementById("reportList").innerHTML='<div class="empty">暂无日报，点击「生成今日日报」创建</div>'; return; }
+  document.getElementById("reportList").innerHTML=list.map(function(r){
+    return '<div class="report"><div class="head"><span class="date">'+esc(r.date)+'</span><span class="tag">生成于 '+new Date(r.generatedAt).toLocaleString("zh-CN")+'</span><button class="btn sm" data-act="toggleReport" data-id="'+r.id+'">查看详情</button></div><div class="metrics">覆盖率 '+r.coverage+'%（'+r.covered+'/'+r.total+'） · 新增线索 '+r.newLeads+' 条 · 未跟踪平台 '+r.missedPlatforms.length+' 个</div><div class="detail" id="detail-'+r.id+'"><div class="tag" style="margin-bottom:6px">未跟踪平台：'+(r.missedPlatforms.length?esc(r.missedPlatforms.join("、")):"无")+'</div>'+((r.leads&&r.leads.length)?'<table><thead><tr><th>项目</th><th>平台</th><th>发布日期</th><th>来源</th></tr></thead><tbody>'+r.leads.map(function(l){return '<tr><td>'+esc(l.title)+'</td><td>'+esc(platName(l.platformId))+'</td><td>'+esc(l.publishDate)+'</td><td><a class="link" href="'+esc(l.sourceUrl)+'" target="_blank" rel="noopener">打开</a></td></tr>';}).join("")+'</tbody></table>':'<div class="tag">当日无新增线索</div>')+'</div></div>';
+  }).join("");
+}
+
+function renderSettings(){
+  document.getElementById("platformSettings").innerHTML=D.platforms.map(function(p){
+    return '<div class="inline-edit" style="margin-bottom:8px"><input value="'+esc(p.name)+'" data-pname="'+p.id+'"><button class="btn sm" data-act="renamePlatform" data-id="'+p.id+'">保存</button><button class="btn sm danger" data-act="delPlatform" data-id="'+p.id+'">删除</button></div>';
+  }).join("");
+}
+
+function renderAll(){ renderHeader(); renderDashboard(); fillPlatformSelects(); renderLeads(); renderReports(); renderSettings(); }
+
+function checkin(pid){
+  var t=todayKey(); D.checkins[t]=D.checkins[t]||{};
+  if(D.checkins[t][pid]){
+    confirmModal("撤销打卡","确定撤销该平台今日打卡吗？",function(){ delete D.checkins[t][pid]; saveData(); renderAll(); toast("已撤销打卡"); });
+  }else{
+    D.checkins[t][pid]=new Date().toISOString(); saveData(); renderAll(); toast("已打卡");
+  }
+}
+
+function saveLead(){
+  var title=document.getElementById("f-title").value.trim();
+  var platformId=document.getElementById("f-platform").value;
+  var publishDate=document.getElementById("f-date").value;
+  var sourceUrl=document.getElementById("f-url").value.trim();
+  var status=parseInt(document.getElementById("f-status").value,10)||0;
+  var note=document.getElementById("f-note").value.trim();
+  if(!title||!platformId||!publishDate||!sourceUrl){ toast("请填写所有必填项"); return; }
+  try{ var u=new URL(sourceUrl); if(["http:","https:"].indexOf(u.protocol)<0) throw 0; }
+  catch(e){ toast("来源 URL 格式不正确（需以 http/https 开头）"); return; }
+  var dup=D.leads.find(function(l){return l.sourceUrl===sourceUrl && l.id!==editingId;});
+  var doSave=function(){
+    if(editingId){
+      var l=D.leads.find(function(x){return x.id===editingId;});
+      if(l){ l.title=title;l.platformId=platformId;l.publishDate=publishDate;l.sourceUrl=sourceUrl;l.status=status;l.note=note; }
+      toast("线索已更新");
+    }else{
+      D.leads.push({id:uid(),title:title,platformId:platformId,publishDate:publishDate,sourceUrl:sourceUrl,status:status,note:note,createdAt:new Date().toISOString()});
+      toast("线索已保存");
+    }
+    saveData(); resetForm(); renderAll();
+  };
+  if(dup){ confirmModal("疑似重复","该来源 URL 已存在线索「"+dup.title+"」，仍要保存吗？",doSave); }
+  else doSave();
+}
+function resetForm(){
+  editingId=null;
+  document.getElementById("f-title").value="";
+  document.getElementById("f-date").value="";
+  document.getElementById("f-url").value="";
+  document.getElementById("f-status").value="0";
+  document.getElementById("f-note").value="";
+  document.getElementById("formTitle").textContent="录入线索";
+  document.getElementById("saveLeadBtn").textContent="保存线索";
+  document.getElementById("cancelEditBtn").style.display="none";
+}
+function editLead(id){
+  var l=D.leads.find(function(x){return x.id===id;}); if(!l) return;
+  editingId=id;
+  document.getElementById("f-title").value=l.title;
+  document.getElementById("f-platform").value=l.platformId;
+  document.getElementById("f-date").value=l.publishDate;
+  document.getElementById("f-url").value=l.sourceUrl;
+  document.getElementById("f-status").value=String(l.status);
+  document.getElementById("f-note").value=l.note||"";
+  document.getElementById("formTitle").textContent="编辑线索";
+  document.getElementById("saveLeadBtn").textContent="更新线索";
+  document.getElementById("cancelEditBtn").style.display="";
+  switchTab("leads");
+  document.getElementById("f-title").scrollIntoView({behavior:"smooth"});
+}
+function delLead(id){
+  var l=D.leads.find(function(x){return x.id===id;}); if(!l) return;
+  confirmModal("删除线索","确定删除「"+l.title+"」吗？此操作不可撤销。",function(){ D.leads=D.leads.filter(function(x){return x.id!==id;}); saveData(); renderAll(); toast("线索已删除"); },true);
+}
+
+function genReport(){
+  var t=todayKey(), cov=covOf(t), ck=D.checkins[t]||{};
+  var todayLeads=D.leads.filter(function(l){return l.createdAt && l.createdAt.slice(0,10)===t;});
+  var missed=D.platforms.filter(function(p){return !ck[p.id];}).map(function(p){return p.name;});
+  var report={id:uid(),date:t,coverage:cov.rate,covered:cov.covered,total:cov.total,newLeads:todayLeads.length,missedPlatforms:missed,leads:todayLeads.map(function(l){return {title:l.title,platformId:l.platformId,publishDate:l.publishDate,sourceUrl:l.sourceUrl};}),generatedAt:new Date().toISOString()};
+  var exist=D.reports.findIndex(function(r){return r.date===t;});
+  var doIt=function(){ if(exist>=0) D.reports[exist]=report; else D.reports.push(report); saveData(); renderAll(); toast("日报已生成"); switchTab("reports"); };
+  if(exist>=0) confirmModal("重复生成","今日已有日报，重新生成将覆盖旧快照。继续吗？",doIt);
+  else doIt();
+}
+
+function download(name,content,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},500);
+}
+function csvCell(v){ var s=String(v==null?"":v); return '"'+s.replace(/"/g,'""')+'"'; }
+function exportJSON(){ download("输送带工作台备份_"+todayKey()+".json",JSON.stringify(D,null,2),"application/json"); toast("JSON 备份已导出"); }
+function exportCSV(){
+  var head=["项目标题","来源平台","发布日期","来源URL","跟进状态","备注","录入时间"];
+  var rows=D.leads.map(function(l){return [l.title,platName(l.platformId),l.publishDate,l.sourceUrl,STATUS[l.status||0],l.note||"",l.createdAt||""].map(csvCell).join(",");});
+  download("输送带线索_"+todayKey()+".csv","\ufeff"+head.map(csvCell).join(",")+"\n"+rows.join("\n"),"text/csv;charset=utf-8");
+  toast("线索 CSV 已导出");
+}
+function importJSON(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var d=JSON.parse(reader.result);
+      if(!d || !Array.isArray(d.platforms) || !Array.isArray(d.leads)) throw 0;
+      confirmModal("恢复备份","将用备份文件覆盖当前所有数据（平台 "+d.platforms.length+" 个、线索 "+d.leads.length+" 条）。确定继续吗？",function(){
+        D={version:1,platforms:d.platforms,checkins:d.checkins||{},leads:d.leads,reports:d.reports||[]};
+        saveData(); renderAll(); toast("备份已恢复");
+      },true);
+    }catch(e){ toast("文件格式不正确，无法恢复"); }
+  };
+  reader.readAsText(file);
+}
+
+function switchTab(name){
+  document.querySelectorAll(".nav button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab")===name); });
+  document.querySelectorAll(".tab").forEach(function(s){ s.classList.toggle("active", s.id==="tab-"+name); });
+}
+
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-act]"); if(!el){ return; }
+  var act=el.getAttribute("data-act"), id=el.getAttribute("data-id");
+  if(act==="modalCancel"){ closeModal(); return; }
+  if(act==="modalOk"){ var fn=document.getElementById("modalRoot")._onOk; closeModal(); if(fn) fn(); return; }
+  if(act==="checkin"){ checkin(id); return; }
+  if(act==="saveLead"){ saveLead(); return; }
+  if(act==="resetForm"){ resetForm(); return; }
+  if(act==="editLead"){ editLead(id); return; }
+  if(act==="delLead"){ delLead(id); return; }
+  if(act==="genReport"){ genReport(); return; }
+  if(act==="toggleReport"){ var d=document.getElementById("detail-"+id); if(d) d.classList.toggle("show"); return; }
+  if(act==="addPlatform"){
+    var inp=document.getElementById("newPlatform"), name=inp.value.trim();
+    if(!name){ toast("请输入平台名称"); return; }
+    D.platforms.push({id:uid(),name:name}); inp.value=""; saveData(); renderAll(); toast("平台已添加"); return;
+  }
+  if(act==="renamePlatform"){
+    var inp2=document.querySelector('[data-pname="'+id+'"]'); var nm=inp2?inp2.value.trim():"";
+    if(!nm){ toast("名称不能为空"); return; }
+    var p=D.platforms.find(function(x){return x.id===id;}); if(p) p.name=nm;
+    saveData(); renderAll(); toast("已重命名"); return;
+  }
+  if(act==="delPlatform"){
+    confirmModal("删除平台","确定从清单中移除该平台吗？已录入线索不受影响。",function(){ D.platforms=D.platforms.filter(function(x){return x.id!==id;}); saveData(); renderAll(); toast("平台已移除"); },true); return;
+  }
+  if(act==="exportJSON"){ exportJSON(); return; }
+  if(act==="exportCSV"){ exportCSV(); return; }
+  if(act==="importJSON"){ document.getElementById("importFile").click(); return; }
+  if(act==="resetToday"){
+    confirmModal("重置今日打卡","将清空今日所有平台的打卡状态，线索与日报保留。继续吗？",function(){ D.checkins[todayKey()]={}; saveData(); renderAll(); toast("今日打卡已重置"); },true); return;
+  }
+  if(act==="clearAll"){
+    confirmModal("清空所有数据","将删除全部平台配置、打卡、线索和日报，且不可恢复。建议先导出备份。确定清空吗？",function(){ D=defaultData(); saveData(); resetForm(); renderAll(); toast("数据已清空"); },true); return;
+  }
+});
+document.querySelectorAll(".nav button").forEach(function(b){ b.addEventListener("click",function(){ switchTab(b.getAttribute("data-tab")); }); });
+["flt-platform","flt-status","flt-kw","flt-sort"].forEach(function(id){ document.getElementById(id).addEventListener("input",renderLeads); document.getElementById(id).addEventListener("change",renderLeads); });
+document.getElementById("rpt-kw").addEventListener("input",renderReports);
+document.getElementById("importFile").addEventListener("change",function(e){ if(e.target.files[0]){ importJSON(e.target.files[0]); e.target.value=""; } });
+
+renderAll();
+</script>
+</body>
+</html>
